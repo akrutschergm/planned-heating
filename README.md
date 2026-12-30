@@ -1,23 +1,38 @@
-# Home Assistant add-ons
+# Planned Heating
 
-Repository for the **Planned Heating with Tado°** add-on. It writes tado° heating schedules from fixed weekly schedules, iCal files or URLs, and ad-hoc bookings.
+Planned Heating writes tado° heating schedules from fixed weekly schedules, iCal files or URLs, and ad-hoc bookings.
 
-Add this repository in Home Assistant under **Settings → Add-ons → Add-on store → ⋮ → Repositories**:
+The Home Assistant add-on is a separate package. It installs a tagged release of this application. This repository is the application.
 
-```
-https://github.com/akrutschergm/planned-heating-with-tado-ha-add-on
-```
-
-The add-on lives in [`planned-heating`](planned-heating/). Configuration schema: [`planned-heating/config.yaml`](planned-heating/config.yaml). Sample config: [`planned-heating/config/sample.yaml`](planned-heating/config/sample.yaml). Changelog: [`planned-heating/CHANGELOG.md`](planned-heating/CHANGELOG.md).
-
-Local setup needs **Python 3.11–3.15**. On Windows:
+Local setup needs **Python 3.11–3.15**.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\activate
-pip install -r .\planned-heating\requirements.txt
+pip install -r requirements.txt
 ```
 
-How to run and test it: [CONTRIBUTING.md](CONTRIBUTING.md).
+Imports are top-level (`services`, `adapter`, `models`), so `src` has to be on `PYTHONPATH`.
+
+```powershell
+New-Item -ItemType Directory -Force .cache | Out-Null
+$env:PYTHONPATH = "src"
+python src/main.py -c config/sample.yaml -d .cache --log-level INFO
+```
+
+`-d` / `--data-dir` must already exist. It holds `tado_refresh_token.json`, `tado_schedules.json`, `ical_calendar_events.json`, `ad_hoc_bookings.json`, and `ui_status.json`.
+
+- `-c` / `--config-file`: YAML (`.yaml`, `.yml`) or JSON settings.
+- `--log-level`: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`. Default is `INFO`.
+- `-l` / `--log-file`: optional daily log, seven backups. The parent directory must already exist.
+- `--web-port`: port of the German web UI. Default is `8000`.
+
+`config/sample.yaml` is the runtime example. Copy it to `config/home.yaml` for a real home. That file is not in git. `.vscode/launch.json` starts `src/main.py` with `config/home.yaml`.
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Current version **0.7.0**, git tag `v0.7.0`. Changelog: [CHANGELOG.md](CHANGELOG.md).
 
 Maintainer: Andreas Krutscher. License: MIT.

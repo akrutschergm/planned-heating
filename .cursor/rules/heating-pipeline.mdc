@@ -1,6 +1,6 @@
 ---
 description: How Planned Heating turns bookings into tado° schedules
-globs: planned-heating/**/*.py
+globs: "{src,tests}/**/*.py"
 alwaysApply: false
 ---
 
